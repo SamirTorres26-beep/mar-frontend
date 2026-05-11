@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAR - Repostería Vintage</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: #f5f3f0;
+            color: #1a2a4a;
+        }
+
+        .header {
+            background: #1a2a4a;
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 3px solid #c9a96b;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 3px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+        }
+
+        .categorias {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .categoria-btn {
+            background: white;
+            border: 2px solid #1a2a4a;
+            color: #1a2a4a;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .categoria-btn.active {
+            background: #1a2a4a;
+            color: white;
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .producto-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .producto-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .producto-imagen {
+            width: 100%;
+            height: 200px;
+            background: #e0dad4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .producto-imagen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .producto-info {
+            padding: 15px;
+        }
+
+        .producto-nombre {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .producto-precio {
+            color: #c9a96b;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .producto-descripcion {
+            color: #666;
+            font-size: 0.85rem;
+            margin: 10px 0;
+        }
+
+        .producto-tiempo {
+            background: #f0ece4;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            color: #1a2a4a;
+            margin: 10px 0;
+        }
+
+        .etiqueta-temporada {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #c9a96b;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .variantes-select {
+            width: 100%;
+            padding: 6px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .agregar-btn {
+            background: #1a2a4a;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .agregar-btn:hover {
+            background: #2c3e6e;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100%;
+            background: white;
+            box-shadow: -2px 0 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            background: #1a2a4a;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-total {
+            padding: 20px;
+            border-top: 2px solid #eee;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .cart-actions {
+            padding: 20px;
+        }
+
+        .btn-pagar {
+            background: #c9a96b;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .cart-icon {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a2a4a;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 999;
+            font-size: 1.1rem;
+        }
+
+        .form-pago {
+            padding: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .btn-submit {
+            background: #28a745;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .instrucciones-pago {
+            background: #f0ece4;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .cart-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>MAR</h1>
+        <p>Repostería Vintage · Pedidos para recoger</p>
+    </div>
+
+    <div class="container">
+        <div class="search-bar">
+            <input type="text" id="buscador" placeholder="🔍 Buscar productos...">
+        </div>
+
+        <div class="categorias" id="categorias">
+            <button class="categoria-btn active" data-categoria="todos">Todos</button>
+            <button class="categoria-btn" data-categoria="pastel">🍰 Pasteles</button>
+            <button class="categoria-btn" data-categoria="pan">🥖 Panes</button>
+            <button class="categoria-btn" data-categoria="galleta">🍪 Galletas</button>
+            <button class="categoria-btn" data-categoria="bebida">☕ Bebidas</button>
+        </div>
+
+        <div class="productos-grid" id="productosGrid">
+            <div>Cargando productos...</div>
+        </div>
+    </div>
+
+    <button class="cart-icon" id="cartIcon">🛒 Mi pedido (<span id="cartCount">0</span>)</button>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Tu Pedido</h3>
+            <button id="closeCart">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p style="text-align:center;">No hay productos</p>
+        </div>
+        <div class="cart-total">
+            Total: $<span id="cartTotal">0</span>
+        </div>
+        <div class="cart-actions">
+            <button class="btn-pagar" id="btnPagar">Proceder a pagar</button>
+        </div>
+        <div class="form-pago" id="formPago" style="display:none;">
+            <form id="pedidoForm">
+                <div class="form-group">
+                    <label>Tu nombre *</label>
+                    <input type="text" id="clienteNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono *</label>
+                    <input type="tel" id="clienteTelefono" required placeholder="10 dígitos">
+                </div>
+                <div class="form-group">
+                    <label>Hora de recogida *</label>
+                    <input type="datetime-local" id="horaRecoger" required>
+                </div>
+                <div class="form-group">
+                    <label>Método de pago *</label>
+                    <select id="metodoPago" required onchange="mostrarInstruccionesPago()">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="efectivo">💵 Efectivo (pagar al recoger)</option>
+                        <option value="transferencia">🏦 Transferencia bancaria</option>
+                        <option value="oxxo">🧾 OXXO / 7-Eleven</option>
+                    </select>
+                </div>
+                <div id="instruccionesPago" class="instrucciones-pago" style="display:none;"></div>
+                <div class="form-group">
+                    <label>Notas adicionales</label>
+                    <textarea id="notas" rows="2" placeholder="Ej: Sin azúcar, mensaje en la caja..."></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Confirmar pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURACIÓN
+        const API_URL = 'http://localhost:3000/api';
+        let productos = [];
+        let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+        // ============================================
+        // FUNCIONES DE API
+        // ============================================
+        async function obtenerProductos() {
+            try {
+                const response = await fetch(`${API_URL}/productos`);
+                const data = await response.json();
+                productos = data;
+                console.log('Productos cargados:', productos.map(p => ({nombre: p.nombre, imagen: p.imagen_url})));
+                return data;
+            } catch (error) {
+                console.error('Error:', error);
+                return [];
+            }
+        }
+
+        async function crearPedido(pedido) {
+            try {
+                const response = await fetch(`${API_URL}/pedidos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pedido)
+                });
+                return await response.json();
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        // ============================================
+        // FUNCIONES DE UI
+        // ============================================
+        function mostrarProductos(productosFiltrados) {
+            const grid = document.getElementById('productosGrid');
+            if (!productosFiltrados.length) {
+                grid.innerHTML = '<p>No hay productos disponibles</p>';
+                return;
+            }
+
+            grid.innerHTML = productosFiltrados.map(producto => {
+                // Determinar qué mostrar en la imagen
+                let imagenHtml = '';
+                if (producto.imagen_url && producto.imagen_url !== 'null' && producto.imagen_url !== '') {
+                    imagenHtml = `<img src="${producto.imagen_url}" alt="${producto.nombre}" onerror="this.parentElement.innerHTML='🍰'; this.parentElement.style.fontSize='3rem'">`;
+                } else {
+                    imagenHtml = '🍰';
+                }
+                
+                return `
+                    <div class="producto-card">
+                        ${producto.es_temporada ? '<div class="etiqueta-temporada">🌟 Temporada</div>' : ''}
+                        <div class="producto-imagen">
+                            ${imagenHtml}
+                        </div>
+                        <div class="producto-info">
+                            <div class="producto-nombre">${producto.nombre}</div>
+                            <div class="producto-precio">$${producto.precio}</div>
+                            <div class="producto-descripcion">${producto.descripcion || ''}</div>
+                            ${producto.tiempo_anticipacion ? `<div class="producto-tiempo">⏰ ${producto.tiempo_anticipacion}</div>` : ''}
+                            ${producto.variantes && producto.variantes !== '' ? `
+                                <select class="variantes-select" data-id="${producto.id}">
+                                    <option value="">Sin extra</option>
+                                    ${producto.variantes.split(',').map(v => `<option value="${v.trim()}">+ ${v.trim()}</option>`).join('')}
+                                </select>
+                            ` : ''}
+                            <button class="agregar-btn" onclick="agregarAlCarrito(${producto.id})">Agregar al carrito</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function agregarAlCarrito(productoId) {
+            const producto = productos.find(p => p.id === productoId);
+            if (!producto) return;
+
+            const selectVariante = document.querySelector(`.variantes-select[data-id="${productoId}"]`);
+            const variante = selectVariante ? selectVariante.value : '';
+
+            const itemExistente = carrito.find(i => i.id === productoId && i.variante === variante);
+            if (itemExistente) {
+                itemExistente.cantidad++;
+            } else {
+                carrito.push({
+                    id: producto.id,
+                    nombre: producto.nombre,
+                    precio: producto.precio,
+                    variante: variante,
+                    cantidad: 1,
+                    precio_unitario: producto.precio
+                });
+            }
+
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            actualizarCarrito();
+        }
+
+        function actualizarCarrito() {
+            const count = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+            const total = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            
+            document.getElementById('cartCount').innerText = count;
+            document.getElementById('cartTotal').innerText = total;
+
+            const cartItemsDiv = document.getElementById('cartItems');
+            if (carrito.length === 0) {
+                cartItemsDiv.innerHTML = '<p style="text-align:center;">No hay productos</p>';
+                return;
+            }
+
+            cartItemsDiv.innerHTML = carrito.map((item, idx) => `
+                <div class="cart-item">
+                    <div>
+                        ${item.cantidad}x ${item.nombre}
+                        ${item.variante ? `<br><small>${item.variante}</small>` : ''}
+                    </div>
+                    <div>
+                        $${item.precio * item.cantidad}
+                        <button onclick="eliminarDelCarrito(${idx})" style="margin-left:10px;background:#dc3545;color:white;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function eliminarDelCarrito(idx) {
+            carrito.splice(idx, 1);
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            actualizarCarrito();
+        }
+
+        function mostrarInstruccionesPago() {
+            const metodo = document.getElementById('metodoPago').value;
+            const div = document.getElementById('instruccionesPago');
+            
+            if (metodo === 'transferencia') {
+                div.style.display = 'block';
+                div.innerHTML = `
+                    <strong>🏦 Datos para transferencia:</strong><br>
+                    Banco: BBVA<br>
+                    CLABE: 1234 5678 9012 3456 78<br>
+                    Cuenta: 1234567890<br>
+                    A nombre de: MAR Repostería<br>
+                    <small>Envía tu comprobante por WhatsApp al número que te contactará.</small>
+                `;
+            } else if (metodo === 'oxxo') {
+                div.style.display = 'block';
+                div.innerHTML = `
+                    <strong>🧾 Pago en OXXO:</strong><br>
+                    Se generará una referencia de pago. Te la enviaremos por WhatsApp.<br>
+                    <small>Recuerda que el pago en OXXO puede tardar hasta 24 horas.</small>
+                `;
+            } else {
+                div.style.display = 'none';
+            }
+        }
+
+        // Configurar hora mínima (3 horas)
+        function configurarHoraMinima() {
+            const ahora = new Date();
+            ahora.setHours(ahora.getHours() + 3);
+            const minDateTime = ahora.toISOString().slice(0, 16);
+            document.getElementById('horaRecoger').min = minDateTime;
+        }
+
+        // Eventos del carrito
+        document.getElementById('cartIcon').onclick = () => {
+            document.getElementById('cartSidebar').classList.add('open');
+            document.getElementById('overlay').style.display = 'block';
+            configurarHoraMinima();
+        };
+        
+        document.getElementById('closeCart').onclick = () => {
+            document.getElementById('cartSidebar').classList.remove('open');
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('formPago').style.display = 'none';
+        };
+        
+        document.getElementById('overlay').onclick = () => {
+            document.getElementById('cartSidebar').classList.remove('open');
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('formPago').style.display = 'none';
+        };
+        
+        document.getElementById('btnPagar').onclick = () => {
+            if (carrito.length === 0) {
+                alert('Agrega productos primero');
+                return;
+            }
+            document.getElementById('formPago').style.display = 'block';
+        };
+
+        // Enviar pedido
+        document.getElementById('pedidoForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            if (carrito.length === 0) {
+                alert('No hay productos en el carrito');
+                return;
+            }
+
+            const cliente_nombre = document.getElementById('clienteNombre').value.trim();
+            const cliente_telefono = document.getElementById('clienteTelefono').value.trim();
+            const hora_recoger = document.getElementById('horaRecoger').value;
+            const metodo_pago = document.getElementById('metodoPago').value;
+            const notas = document.getElementById('notas').value;
+
+            if (!cliente_nombre || !cliente_telefono || !hora_recoger || !metodo_pago) {
+                alert('Completa todos los campos');
+                return;
+            }
+
+            const productosPedido = carrito.map(item => ({
+                nombre: item.nombre,
+                variante: item.variante,
+                cantidad: item.cantidad,
+                precio_unitario: item.precio_unitario
+            }));
+
+            const resultado = await crearPedido({
+                cliente_nombre,
+                cliente_telefono,
+                hora_recoger,
+                productos: productosPedido,
+                notas: notas,
+                metodo_pago: metodo_pago,
+                anticipo_pagado: metodo_pago === 'efectivo'
+            });
+
+            if (resultado.success) {
+                let mensaje = `Pedido creado con folio ${resultado.pedido.folio}\n\n`;
+                
+                if (resultado.anticipo_requerido && metodo_pago !== 'efectivo') {
+                    mensaje += `Debes pagar anticipo de $${resultado.monto_anticipo} para confirmar.\n`;
+                    mensaje += `Te contactaremos por WhatsApp con los datos de pago.`;
+                } else {
+                    mensaje += `Tu pedido ha sido enviado. Te avisaremos cuando esté listo.`;
+                }
+                alert(mensaje);
+                
+                // Limpiar carrito y cerrar
+                carrito = [];
+                localStorage.setItem('carrito', JSON.stringify(carrito));
+                actualizarCarrito();
+                document.getElementById('cartSidebar').classList.remove('open');
+                document.getElementById('overlay').style.display = 'none';
+                document.getElementById('pedidoForm').reset();
+                document.getElementById('formPago').style.display = 'none';
+                document.getElementById('instruccionesPago').style.display = 'none';
+            } else {
+                alert('Error al crear pedido: ' + (resultado.error || 'Intenta de nuevo'));
+            }
+        };
+
+        // Filtros y búsqueda
+        function filtrarProductos() {
+            const busqueda = document.getElementById('buscador').value.toLowerCase();
+            const categoriaActiva = document.querySelector('.categoria-btn.active').dataset.categoria;
+            
+            let filtrados = productos;
+            
+            if (categoriaActiva !== 'todos') {
+                filtrados = filtrados.filter(p => p.categoria === categoriaActiva);
+            }
+            
+            if (busqueda) {
+                filtrados = filtrados.filter(p => p.nombre.toLowerCase().includes(busqueda));
+            }
+            
+            mostrarProductos(filtrados);
+        }
+
+        document.getElementById('buscador').oninput = filtrarProductos;
+        document.querySelectorAll('.categoria-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.categoria-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filtrarProductos();
+            };
+        });
+
+        // Inicializar
+        async function init() {
+            await obtenerProductos();
+            mostrarProductos(productos);
+            actualizarCarrito();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
